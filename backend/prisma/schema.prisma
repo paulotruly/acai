@@ -4,7 +4,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
 }
 
 model Usuario {
@@ -174,7 +174,7 @@ model Candidato {
   motivo             String?         @db.Text
   tentativas         Int             @default(0)
   ordemFila          BigInt
-  textoTratado       String?         @db.MediumText
+  textoTratado       String?         @db.Text
   hashTexto          String?         @db.Char(64)
   tituloPagina       String?         @db.VarChar(500)
   dataPublicacao     DateTime?       @db.Date

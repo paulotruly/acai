@@ -5,7 +5,7 @@ API somente de leitura e pipeline de coleta sobre desastres no Recife e na regi�
 ## Requisitos
 
 - Node.js 20 ou superior
-- MySQL ou MariaDB
+- PostgreSQL (o projeto usa o Supabase)
 - Chave gratuita da API do Gemini, somente para a etapa de extração
 
 ## Instalação
@@ -57,22 +57,17 @@ Variáveis a preencher no painel:
 
 | Variável | Valor |
 |---|---|
-| `URL_BANCO_DE_DADOS` | URL do MySQL hospedado, no formato `mysql://usuario:senha@host:porta/banco` |
+| `URL_BANCO_DE_DADOS` | URL do pooler de transação do Supabase (porta 6543, com `?pgbouncer=true`), usada pela API |
+| `URL_BANCO_DE_DADOS_DIRETA` | URL do pooler de sessão do Supabase (porta 5432), usada pelas migrações |
 | `ORIGENS_PERMITIDAS` | Domínio do site no Vercel, como `https://ecoa.vercel.app` (vários separados por vírgula) |
 | `CHAVE_API_GEMINI` | Opcional; só é usada pela coleta, que roda localmente |
 
 ### Banco de dados
 
-O Render não oferece MySQL gerenciado, então o banco precisa ficar em outro provedor com acesso externo, como o Aiven (plano gratuito) ou o Railway. Se o provedor exigir conexão criptografada, acrescente `?ssl=true` ao final da URL.
+O banco é um PostgreSQL no Supabase. As duas URLs ficam no painel do projeto, em **Connect › ORM › Prisma**: a `DATABASE_URL` corresponde a `URL_BANCO_DE_DADOS` e a `DIRECT_URL` corresponde a `URL_BANCO_DE_DADOS_DIRETA`. Não use a conexão direta (`db.<ref>.supabase.co`), que só aceita IPv6 e não funciona no plano gratuito do Render. Se a senha tiver caracteres especiais, codifique-os na URL (por exemplo, `@` vira `%40`).
 
-As migrações criam as tabelas, mas não os dados. Para levar a base local para o banco hospedado:
+As migrações criam as tabelas, mas não os dados. Depois de `npx prisma migrate deploy`, rode `npm run db:seed`, `npm run referencias` e as etapas de coleta descritas acima.
 
-```bash
-mysqldump -u usuario -p --no-create-info --skip-triggers \
-  --ignore-table=pesquisa_cientifica._prisma_migrations pesquisa_cientifica > dados/base.sql
-mysql -h host -P porta -u usuario -p banco < dados/base.sql
-```
-
-A coleta e a importação continuam rodando localmente; para gravar direto no banco hospedado, aponte `URL_BANCO_DE_DADOS` do `.env` local para ele.
+O `.env` local aponta para o mesmo banco, então a coleta e a importação rodadas na sua máquina gravam direto no Supabase.
 
 No plano gratuito, o serviço hiberna após um período sem acesso e leva cerca de um minuto para responder à primeira requisição.

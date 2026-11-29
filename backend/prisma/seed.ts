@@ -1,12 +1,8 @@
-import { PrismaMariaDb } from '@prisma/adapter-mariadb'
+import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient } from '../src/generated/prisma/client.js'
 import 'dotenv/config'
 
-const url = new URL(process.env.URL_BANCO_DE_DADOS!)
-if (!url.searchParams.has('allowPublicKeyRetrieval')) {
-  url.searchParams.set('allowPublicKeyRetrieval', 'true')
-}
-const adapter = new PrismaMariaDb(url.toString())
+const adapter = new PrismaPg({ connectionString: process.env.URL_BANCO_DE_DADOS! })
 const prisma = new PrismaClient({ adapter })
 
 const TIPOS_EVENTO = ['enchente', 'alagamento', 'deslizamento', 'falta_de_agua', 'incendio', 'outro']

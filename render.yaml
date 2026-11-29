@@ -1,5 +1,5 @@
 # Blueprint do Render para a API do ECOA.
-# O banco MySQL fica fora do Render (veja backend/README.md, seção "Implantação").
+# O banco PostgreSQL fica no Supabase (veja backend/README.md, seção "Implantação").
 services:
   - type: web
     name: ecoa-api
@@ -17,6 +17,8 @@ services:
       - key: NODE_ENV
         value: production
       - key: URL_BANCO_DE_DADOS
+        sync: false
+      - key: URL_BANCO_DE_DADOS_DIRETA
         sync: false
       - key: ORIGENS_PERMITIDAS
         sync: false

@@ -73,9 +73,9 @@ export const noticiaService = {
       dataPublicacao: filtros.de || filtros.ate ? { gte: filtros.de, lte: filtros.ate } : undefined,
       OR: filtros.busca
         ? [
-            { titulo: { contains: filtros.busca } },
-            { fonte: { contains: filtros.busca } },
-            { bairroTexto: { contains: filtros.busca } },
+            { titulo: { contains: filtros.busca, mode: 'insensitive' } },
+            { fonte: { contains: filtros.busca, mode: 'insensitive' } },
+            { bairroTexto: { contains: filtros.busca, mode: 'insensitive' } },
           ]
         : undefined,
     }
@@ -112,46 +112,46 @@ async function calcularIndicadores(): Promise<Indicadores> {
     prisma.noticia.findMany({ where: naoDuplicada, distinct: ['fonte'], select: { fonte: true } }),
     prisma.noticia.aggregate({ where: naoDuplicada, _min: { dataPublicacao: true }, _max: { dataPublicacao: true } }),
     prisma.$queryRaw<LinhaContagem[]>`
-      SELECT t.nome AS rotulo, COUNT(*) AS valor FROM noticia n
-      JOIN tipoevento t ON t.id = n.tipoEventoId
-      WHERE n.duplicadaDeId IS NULL GROUP BY t.nome ORDER BY valor DESC`,
+      SELECT t.nome AS rotulo, COUNT(*) AS valor FROM "Noticia" n
+      JOIN "TipoEvento" t ON t.id = n."tipoEventoId"
+      WHERE n."duplicadaDeId" IS NULL GROUP BY t.nome ORDER BY valor DESC`,
     prisma.$queryRaw<LinhaContagem[]>`
-      SELECT YEAR(dataPublicacao) AS rotulo, COUNT(*) AS valor FROM noticia
-      WHERE duplicadaDeId IS NULL AND dataPublicacao IS NOT NULL GROUP BY rotulo ORDER BY rotulo`,
+      SELECT EXTRACT(YEAR FROM "dataPublicacao")::int AS rotulo, COUNT(*) AS valor FROM "Noticia"
+      WHERE "duplicadaDeId" IS NULL AND "dataPublicacao" IS NOT NULL GROUP BY rotulo ORDER BY rotulo`,
     prisma.$queryRaw<LinhaContagem[]>`
-      SELECT m.nome AS rotulo, COUNT(DISTINCT l.noticiaId) AS valor FROM noticialocal l
-      JOIN municipio m ON m.id = l.municipioId
-      JOIN noticia n ON n.id = l.noticiaId AND n.duplicadaDeId IS NULL
+      SELECT m.nome AS rotulo, COUNT(DISTINCT l."noticiaId") AS valor FROM "NoticiaLocal" l
+      JOIN "Municipio" m ON m.id = l."municipioId"
+      JOIN "Noticia" n ON n.id = l."noticiaId" AND n."duplicadaDeId" IS NULL
       GROUP BY m.nome ORDER BY valor DESC`,
     prisma.$queryRaw<LinhaContagem[]>`
-      SELECT b.nome AS rotulo, COUNT(DISTINCT l.noticiaId) AS valor FROM noticialocal l
-      JOIN bairro b ON b.id = l.bairroId
-      JOIN noticia n ON n.id = l.noticiaId AND n.duplicadaDeId IS NULL
+      SELECT b.nome AS rotulo, COUNT(DISTINCT l."noticiaId") AS valor FROM "NoticiaLocal" l
+      JOIN "Bairro" b ON b.id = l."bairroId"
+      JOIN "Noticia" n ON n.id = l."noticiaId" AND n."duplicadaDeId" IS NULL
       GROUP BY b.nome ORDER BY valor DESC LIMIT 10`,
   ])
 
   const [totalDc, distintas, bairrosDc, periodoDc, recurso, porAnoDc, porCategoria, porBairroDc, ocorrencias] =
     await Promise.all([
       prisma.atendimentoDefesaCivil.count(),
-      prisma.$queryRaw<{ n: bigint }[]>`SELECT COUNT(DISTINCT hashLinha) AS n FROM atendimentodefesacivil`,
-      prisma.$queryRaw<{ n: bigint }[]>`SELECT COUNT(DISTINCT bairroId) AS n FROM atendimentodefesacivil`,
+      prisma.$queryRaw<{ n: bigint }[]>`SELECT COUNT(DISTINCT "hashLinha") AS n FROM "AtendimentoDefesaCivil"`,
+      prisma.$queryRaw<{ n: bigint }[]>`SELECT COUNT(DISTINCT "bairroId") AS n FROM "AtendimentoDefesaCivil"`,
       prisma.atendimentoDefesaCivil.aggregate({ _min: { dataSolicitacao: true }, _max: { dataSolicitacao: true } }),
       prisma.recursoDefesaCivil.findFirst({ select: { licenca: true } }),
       prisma.$queryRaw<LinhaContagem[]>`
-        SELECT YEAR(dataSolicitacao) AS rotulo, COUNT(*) AS valor FROM atendimentodefesacivil
-        WHERE dataSolicitacao IS NOT NULL GROUP BY rotulo ORDER BY rotulo`,
+        SELECT EXTRACT(YEAR FROM "dataSolicitacao")::int AS rotulo, COUNT(*) AS valor FROM "AtendimentoDefesaCivil"
+        WHERE "dataSolicitacao" IS NOT NULL GROUP BY rotulo ORDER BY rotulo`,
       prisma.$queryRaw<LinhaContagem[]>`
-        SELECT categoria AS rotulo, COUNT(*) AS valor FROM atendimentodefesacivil
-        WHERE categoria IS NOT NULL GROUP BY categoria HAVING valor >= ${MINIMO_CASOS_PUBLICOS} ORDER BY valor DESC`,
+        SELECT categoria AS rotulo, COUNT(*) AS valor FROM "AtendimentoDefesaCivil"
+        WHERE categoria IS NOT NULL GROUP BY categoria HAVING COUNT(*) >= ${MINIMO_CASOS_PUBLICOS} ORDER BY valor DESC`,
       prisma.$queryRaw<LinhaContagem[]>`
-        SELECT b.nome AS rotulo, COUNT(*) AS valor FROM atendimentodefesacivil a
-        JOIN bairro b ON b.id = a.bairroId
-        GROUP BY b.nome HAVING valor >= ${MINIMO_CASOS_PUBLICOS} ORDER BY valor DESC LIMIT 10`,
+        SELECT b.nome AS rotulo, COUNT(*) AS valor FROM "AtendimentoDefesaCivil" a
+        JOIN "Bairro" b ON b.id = a."bairroId"
+        GROUP BY b.nome HAVING COUNT(*) >= ${MINIMO_CASOS_PUBLICOS} ORDER BY valor DESC LIMIT 10`,
       prisma.$queryRaw<LinhaContagem[]>`
-        SELECT b.nome AS rotulo, COUNT(*) AS valor FROM atendimentodefesacivil a
-        JOIN bairro b ON b.id = a.bairroId
-        WHERE a.tipoEventoId IS NOT NULL
-        GROUP BY b.nome HAVING valor >= ${MINIMO_CASOS_PUBLICOS} ORDER BY valor DESC LIMIT 10`,
+        SELECT b.nome AS rotulo, COUNT(*) AS valor FROM "AtendimentoDefesaCivil" a
+        JOIN "Bairro" b ON b.id = a."bairroId"
+        WHERE a."tipoEventoId" IS NOT NULL
+        GROUP BY b.nome HAVING COUNT(*) >= ${MINIMO_CASOS_PUBLICOS} ORDER BY valor DESC LIMIT 10`,
     ])
 
   return {
