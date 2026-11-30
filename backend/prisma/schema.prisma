@@ -1,6 +1,9 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  // O Node em ESM exige a extensão nos imports do código compilado
+  moduleFormat        = "esm"
+  importFileExtension = "js"
 }
 
 datasource db {
@@ -24,46 +27,46 @@ enum Sentimento {
 }
 
 model TipoEvento {
-  id           Int       @id @default(autoincrement())
-  nome         String    @unique
-  criadoEm     DateTime  @default(now())
-  atualizadoEm DateTime  @updatedAt
+  id           Int                      @id @default(autoincrement())
+  nome         String                   @unique
+  criadoEm     DateTime                 @default(now())
+  atualizadoEm DateTime                 @updatedAt
   noticias     Noticia[]
   atendimentos AtendimentoDefesaCivil[]
 }
 
 model Noticia {
-  id                     Int             @id @default(autoincrement())
-  titulo                 String?         @db.VarChar(500)
-  dataPublicacao         DateTime?       @db.Date
-  dataEvento             DateTime?       @db.Date
+  id                     Int            @id @default(autoincrement())
+  titulo                 String?        @db.VarChar(500)
+  dataPublicacao         DateTime?      @db.Date
+  dataEvento             DateTime?      @db.Date
   fonte                  String
-  url                    String          @unique @db.VarChar(700)
-  textoCompleto          String          @db.Text
-  origem                 OrigemNoticia   @default(COLETA)
-  candidatoId            Int?            @unique
-  candidato              Candidato?      @relation(fields: [candidatoId], references: [id])
+  url                    String         @unique @db.VarChar(700)
+  textoCompleto          String         @db.Text
+  origem                 OrigemNoticia  @default(COLETA)
+  candidatoId            Int?           @unique
+  candidato              Candidato?     @relation(fields: [candidatoId], references: [id])
   duplicadaDeId          Int?
-  duplicadaDe            Noticia?        @relation("NoticiaDuplicada", fields: [duplicadaDeId], references: [id], onDelete: SetNull)
-  duplicatas             Noticia[]       @relation("NoticiaDuplicada")
-  hashTexto              String?         @db.Char(64)
+  duplicadaDe            Noticia?       @relation("NoticiaDuplicada", fields: [duplicadaDeId], references: [id], onDelete: SetNull)
+  duplicatas             Noticia[]      @relation("NoticiaDuplicada")
+  hashTexto              String?        @db.Char(64)
   tipoEventoId           Int?
-  tipoEvento             TipoEvento?     @relation(fields: [tipoEventoId], references: [id])
-  localizacaoTexto       String?         @db.Text
-  bairroTexto            String?         @db.Text
-  ruaOuPontoDeReferencia String?         @db.Text
-  pessoasAfetadas        String?         @db.Text
-  danoMaterial           String?         @db.Text
-  problemaInfraestrutura String?         @db.Text
-  depoimentoMorador      String?         @db.Text
-  depoimentoInstituicao  String?         @db.Text
+  tipoEvento             TipoEvento?    @relation(fields: [tipoEventoId], references: [id])
+  localizacaoTexto       String?        @db.Text
+  bairroTexto            String?        @db.Text
+  ruaOuPontoDeReferencia String?        @db.Text
+  pessoasAfetadas        String?        @db.Text
+  danoMaterial           String?        @db.Text
+  problemaInfraestrutura String?        @db.Text
+  depoimentoMorador      String?        @db.Text
+  depoimentoInstituicao  String?        @db.Text
   sentimento             Sentimento?
   temas                  Json?
   latitude               Float?
   longitude              Float?
   locais                 NoticiaLocal[]
-  criadoEm               DateTime        @default(now())
-  atualizadoEm           DateTime        @updatedAt
+  criadoEm               DateTime       @default(now())
+  atualizadoEm           DateTime       @updatedAt
 
   @@index([dataPublicacao])
   @@index([tipoEventoId, dataPublicacao])
@@ -76,11 +79,11 @@ enum OrigemNoticia {
 }
 
 model Municipio {
-  id          Int            @id @default(autoincrement())
-  codigoIbge  Int            @unique
-  nome        String         @unique
-  bairros     Bairro[]
-  noticias    NoticiaLocal[]
+  id         Int            @id @default(autoincrement())
+  codigoIbge Int            @unique
+  nome       String         @unique
+  bairros    Bairro[]
+  noticias   NoticiaLocal[]
 }
 
 model Bairro {
@@ -161,42 +164,42 @@ model ExecucaoColeta {
 }
 
 model Candidato {
-  id                 Int             @id @default(autoincrement())
-  chave              String          @unique @db.Char(64)
-  urlDescoberta      String          @db.Text
-  urlCanonica        String?         @unique @db.VarChar(700)
-  titulo             String?         @db.VarChar(500)
-  fonteDescoberta    String?
-  publicadoEm        DateTime?
-  execucaoId         Int?
-  execucao           ExecucaoColeta? @relation(fields: [execucaoId], references: [id])
-  estado             EstadoCandidato @default(DESCOBERTO)
-  motivo             String?         @db.Text
-  tentativas         Int             @default(0)
-  ordemFila          BigInt
-  textoTratado       String?         @db.Text
-  hashTexto          String?         @db.Char(64)
-  tituloPagina       String?         @db.VarChar(500)
-  dataPublicacao     DateTime?       @db.Date
-  artefatoId         Int?
-  criadoEm           DateTime        @default(now())
-  atualizadoEm       DateTime        @updatedAt
-  extracoes          ExtracaoLlm[]
-  noticia            Noticia?
+  id              Int             @id @default(autoincrement())
+  chave           String          @unique @db.Char(64)
+  urlDescoberta   String          @db.Text
+  urlCanonica     String?         @unique @db.VarChar(700)
+  titulo          String?         @db.VarChar(500)
+  fonteDescoberta String?
+  publicadoEm     DateTime?
+  execucaoId      Int?
+  execucao        ExecucaoColeta? @relation(fields: [execucaoId], references: [id])
+  estado          EstadoCandidato @default(DESCOBERTO)
+  motivo          String?         @db.Text
+  tentativas      Int             @default(0)
+  ordemFila       BigInt
+  textoTratado    String?         @db.Text
+  hashTexto       String?         @db.Char(64)
+  tituloPagina    String?         @db.VarChar(500)
+  dataPublicacao  DateTime?       @db.Date
+  artefatoId      Int?
+  criadoEm        DateTime        @default(now())
+  atualizadoEm    DateTime        @updatedAt
+  extracoes       ExtracaoLlm[]
+  noticia         Noticia?
 
   @@index([estado, ordemFila])
 }
 
 model ExtracaoLlm {
-  id           Int       @id @default(autoincrement())
-  candidatoId  Int
-  candidato    Candidato @relation(fields: [candidatoId], references: [id], onDelete: Cascade)
-  modelo       String
-  versaoPrompt String
+  id            Int       @id @default(autoincrement())
+  candidatoId   Int
+  candidato     Candidato @relation(fields: [candidatoId], references: [id], onDelete: Cascade)
+  modelo        String
+  versaoPrompt  String
   respostaBruta Json?
-  sucesso      Boolean
-  erro         String?   @db.Text
-  criadoEm     DateTime  @default(now())
+  sucesso       Boolean
+  erro          String?   @db.Text
+  criadoEm      DateTime  @default(now())
 
   @@index([criadoEm])
   @@index([candidatoId])
@@ -216,31 +219,31 @@ model RecursoDefesaCivil {
 }
 
 model AtendimentoDefesaCivil {
-  id             Int                @id @default(autoincrement())
-  recursoId      Int
-  recurso        RecursoDefesaCivil @relation(fields: [recursoId], references: [id])
-  idOrigem       Int
-  regional       String?
-  ano            Int?
-  dataSolicitacao DateTime?         @db.Date
-  ocorrencia     String?            @db.VarChar(255)
-  solicitacao    String?            @db.VarChar(255)
-  categoria      String?
-  tipoEventoId   Int?
-  tipoEvento     TipoEvento?        @relation(fields: [tipoEventoId], references: [id])
-  colunasDeslocadas Boolean         @default(false)
-  hashLinha      String             @db.Char(64)
-  bairroOriginal String?
-  bairroId       Int?
-  bairro         Bairro?            @relation(fields: [bairroId], references: [id])
-  grauRisco      String?
-  dataAcao       DateTime?          @db.Date
-  tipoAcao       String?            @db.VarChar(255)
-  quantidade     Float?
-  altura         Float?
-  largura        Float?
-  areaM2         Float?
-  alertas        Json?
+  id                Int                @id @default(autoincrement())
+  recursoId         Int
+  recurso           RecursoDefesaCivil @relation(fields: [recursoId], references: [id])
+  idOrigem          Int
+  regional          String?
+  ano               Int?
+  dataSolicitacao   DateTime?          @db.Date
+  ocorrencia        String?            @db.VarChar(255)
+  solicitacao       String?            @db.VarChar(255)
+  categoria         String?
+  tipoEventoId      Int?
+  tipoEvento        TipoEvento?        @relation(fields: [tipoEventoId], references: [id])
+  colunasDeslocadas Boolean            @default(false)
+  hashLinha         String             @db.Char(64)
+  bairroOriginal    String?
+  bairroId          Int?
+  bairro            Bairro?            @relation(fields: [bairroId], references: [id])
+  grauRisco         String?
+  dataAcao          DateTime?          @db.Date
+  tipoAcao          String?            @db.VarChar(255)
+  quantidade        Float?
+  altura            Float?
+  largura           Float?
+  areaM2            Float?
+  alertas           Json?
 
   @@unique([recursoId, idOrigem])
   @@index([dataSolicitacao, bairroId])
