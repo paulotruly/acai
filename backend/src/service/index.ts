@@ -12,7 +12,7 @@ import type {
 
 // Recortes de atendimentos com menos casos que este limite não são publicados.
 const MINIMO_CASOS_PUBLICOS = 5
-const TEMPO_CACHE_INDICADORES_MS = 5 * 60 * 1000
+const TEMPO_CACHE_INDICADORES_MS = 30 * 60 * 1000
 
 // Depoimentos de moradores, ruas e texto integral não integram a resposta pública.
 const SELECAO_PUBLICA = {
@@ -179,11 +179,29 @@ async function calcularIndicadores(): Promise<Indicadores> {
   }
 }
 
+let calculoEmAndamento: Promise<Indicadores> | undefined
+
+function recalcularIndicadores(): Promise<Indicadores> {
+  calculoEmAndamento ??= calcularIndicadores()
+    .then((dados) => {
+      cacheIndicadores = { expiraEm: Date.now() + TEMPO_CACHE_INDICADORES_MS, dados }
+      return dados
+    })
+    .finally(() => {
+      calculoEmAndamento = undefined
+    })
+  return calculoEmAndamento
+}
+
 export const indicadoresService = {
+  // Depois do primeiro cálculo, o cache vencido é servido na hora e renovado em segundo plano.
   async get(): Promise<Indicadores> {
-    if (cacheIndicadores && cacheIndicadores.expiraEm > Date.now()) return cacheIndicadores.dados
-    const dados = await calcularIndicadores()
-    cacheIndicadores = { expiraEm: Date.now() + TEMPO_CACHE_INDICADORES_MS, dados }
-    return dados
+    if (!cacheIndicadores) return recalcularIndicadores()
+    if (cacheIndicadores.expiraEm <= Date.now()) recalcularIndicadores().catch(console.error)
+    return cacheIndicadores.dados
+  },
+
+  aquecer() {
+    recalcularIndicadores().catch(console.error)
   },
 }

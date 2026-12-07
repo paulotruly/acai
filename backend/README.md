@@ -51,7 +51,7 @@ As etapas estão descritas em [`specs/04-pipeline.md`](../specs/04-pipeline.md).
 
 ## Implantação no Render
 
-O arquivo `render.yaml`, na raiz do repositório, descreve o serviço da API. No Render, escolha **New › Blueprint** e selecione o repositório. O serviço compila com `npm run build:producao`, aplica as migrações pendentes a cada inicialização (`npm run start:producao`) e usa `/health` como verificação de saúde. A porta é lida da variável `PORT`, que o próprio Render define.
+O arquivo `render.yaml`, na raiz do repositório, descreve o serviço da API. No Render, escolha **New › Blueprint** e selecione o repositório. O serviço compila e aplica as migrações pendentes com `npm run build:producao`, inicia com `npm run start:producao` e usa `/health` como verificação de saúde. A porta é lida da variável `PORT`, que o próprio Render define.
 
 Variáveis a preencher no painel:
 
@@ -70,4 +70,4 @@ As migrações criam as tabelas, mas não os dados. Depois de `npx prisma migrat
 
 O `.env` local aponta para o mesmo banco, então a coleta e a importação rodadas na sua máquina gravam direto no Supabase.
 
-No plano gratuito, o serviço hiberna após um período sem acesso e leva cerca de um minuto para responder à primeira requisição.
+No plano gratuito, o serviço hiberna após 15 minutos sem acesso e leva cerca de um minuto para responder à primeira requisição. Para evitar essa espera, o fluxo `.github/workflows/manter-api-acordada.yml` acessa a API a cada 10 minutos. Um único serviço ligado o mês inteiro cabe nas 750 horas mensais do plano gratuito.
