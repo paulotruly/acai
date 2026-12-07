@@ -59,7 +59,7 @@ Variáveis a preencher no painel:
 |---|---|
 | `URL_BANCO_DE_DADOS` | URL do pooler de transação do Supabase (porta 6543, com `?pgbouncer=true`), usada pela API |
 | `URL_BANCO_DE_DADOS_DIRETA` | URL do pooler de sessão do Supabase (porta 5432), usada pelas migrações |
-| `ORIGENS_PERMITIDAS` | Domínio do site no Vercel, como `https://ecoa.vercel.app` (vários separados por vírgula) |
+| `ORIGENS_PERMITIDAS` | Domínio do site no Vercel, como `https://<seu-projeto>.vercel.app` (vários separados por vírgula) |
 | `CHAVE_API_GEMINI` | Opcional; só é usada pela coleta, que roda localmente |
 
 ### Banco de dados
